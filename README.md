@@ -3,7 +3,7 @@
 A Gno.land realm that splits a bill between friends, trustlessly.
 Built for the **Gnome Tavern Hackathon** (DoraHacks, Dec 2026).
 
-Live realm: `gno.land/r/g10qs23k544wp0x65gmn6w6z8cxv8cy9a5frqvyr/splittab` (Gno.land testnet, Onyx)
+Live realm: `gno.land/r/g10qs23k544wp0x65gmn6w6z8cxv8cy9a5frqvyr/splittab/v1` (Gno.land testnet, Onyx)
 
 ## How it works
 
@@ -29,20 +29,20 @@ Live realm: `gno.land/r/g10qs23k544wp0x65gmn6w6z8cxv8cy9a5frqvyr/splittab` (Gno.
 ```sh
 # Host creates a 100ugnot tab for host + Alice + Bob, 7 day deadline.
 # Share is 33ugnot each; the host pays 34ugnot (share + 1ugnot remainder).
-gnokey maketx call --pkgpath "gno.land/r/g10qs23k544wp0x65gmn6w6z8cxv8cy9a5frqvyr/splittab" \
+gnokey maketx call --pkgpath "gno.land/r/g10qs23k544wp0x65gmn6w6z8cxv8cy9a5frqvyr/splittab/v1" \
   --func "CreateTab" --args '"Dinner at the Tavern"' \
-  --args '["g1...host", "g1...alice", "g1...bob"]' --args 100 --args 7 \
+  --args '"g1...host,g1...alice,g1...bob"' --args 100 --args 7 \
   --gas-fee 1000000ugnot --gas-wanted 2000000 --send "" \
   --remote "https://rpc.testnet.gno.land:443" --chain-id "onyx-1" --broadcast
 
 # Alice pays her share.
-gnokey maketx call --pkgpath "gno.land/r/g10qs23k544wp0x65gmn6w6z8cxv8cy9a5frqvyr/splittab" \
+gnokey maketx call --pkgpath "gno.land/r/g10qs23k544wp0x65gmn6w6z8cxv8cy9a5frqvyr/splittab/v1" \
   --func "Pay" --args 1 --send 33ugnot \
   --gas-fee 1000000ugnot --gas-wanted 2000000 \
   --remote "https://rpc.testnet.gno.land:443" --chain-id "onyx-1" --broadcast
 
 # Host claims the pot once everyone paid (or after the deadline).
-gnokey maketx call --pkgpath "gno.land/r/g10qs23k544wp0x65gmn6w6z8cxv8cy9a5frqvyr/splittab" \
+gnokey maketx call --pkgpath "gno.land/r/g10qs23k544wp0x65gmn6w6z8cxv8cy9a5frqvyr/splittab/v1" \
   --func "Claim" --args 1 \
   --gas-fee 1000000ugnot --gas-wanted 2000000 \
   --remote "https://rpc.testnet.gno.land:443" --chain-id "onyx-1" --broadcast

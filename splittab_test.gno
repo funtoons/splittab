@@ -20,7 +20,7 @@ func setupTab(cur realm, t *testing.T, total int64) (int, address, address, addr
 	alice := testutils.TestAddress("alice1")
 	bob := testutils.TestAddress("bob1")
 	testing.SetRealm(testing.NewUserRealm(host))
-	id := CreateTab(cross(cur), "Dinner at the Tavern", []address{host, alice, bob}, total, 7)
+	id := CreateTab(cross(cur), "Dinner at the Tavern", host.String()+","+alice.String()+","+bob.String(), total, 7)
 	return id, host, alice, bob
 }
 
@@ -47,25 +47,28 @@ func TestCreateTab_Validation(cur realm, t *testing.T) {
 	alice := testutils.TestAddress("alice1")
 	testing.SetRealm(testing.NewUserRealm(host))
 	uassert.AbortsWithMessage(t, cur, "title required", func() {
-		CreateTab(cross(cur), "", []address{host, alice}, 100, 7)
+		CreateTab(cross(cur), "", host.String()+","+alice.String(), 100, 7)
 	})
 	uassert.AbortsWithMessage(t, cur, "host must be a participant", func() {
-		CreateTab(cross(cur), "No host", []address{alice}, 100, 7)
+		CreateTab(cross(cur), "No host", alice.String(), 100, 7)
 	})
 	uassert.AbortsWithMessage(t, cur, "duplicate participant", func() {
-		CreateTab(cross(cur), "Dup", []address{host, alice, alice}, 100, 7)
+		CreateTab(cross(cur), "Dup", host.String()+","+alice.String()+","+alice.String(), 100, 7)
 	})
 	uassert.AbortsWithMessage(t, cur, "total must be positive", func() {
-		CreateTab(cross(cur), "Zero", []address{host, alice}, 0, 7)
+		CreateTab(cross(cur), "Zero", host.String()+","+alice.String(), 0, 7)
+	})
+	uassert.AbortsWithMessage(t, cur, "invalid participant address", func() {
+		CreateTab(cross(cur), "Bad addr", "not-an-address", 100, 7)
 	})
 	uassert.AbortsWithMessage(t, cur, "deadline must be 1-30 days", func() {
-		CreateTab(cross(cur), "Long", []address{host, alice}, 100, 31)
+		CreateTab(cross(cur), "Long", host.String()+","+alice.String(), 100, 31)
 	})
 }
 
 func TestPay_Claim_Full(cur realm, t *testing.T) {
 	defer resetTestState()
-	pkgAddr := chain.PackageAddress("gno.land/r/g10qs23k544wp0x65gmn6w6z8cxv8cy9a5frqvyr/splittab")
+	pkgAddr := chain.PackageAddress("gno.land/r/g10qs23k544wp0x65gmn6w6z8cxv8cy9a5frqvyr/splittab/v1")
 	testing.IssueCoins(pkgAddr, chain.Coins{{Denom: "ugnot", Amount: 1000000}})
 	id, host, alice, bob := setupTab(cur, t, 100)
 	banker_ := banker.NewBanker(banker.BankerTypeRealmSend, cur)
@@ -142,7 +145,7 @@ func TestClaim_BeforeAllPaid_Aborts(cur realm, t *testing.T) {
 
 func TestCancel_Refunds(cur realm, t *testing.T) {
 	defer resetTestState()
-	pkgAddr := chain.PackageAddress("gno.land/r/g10qs23k544wp0x65gmn6w6z8cxv8cy9a5frqvyr/splittab")
+	pkgAddr := chain.PackageAddress("gno.land/r/g10qs23k544wp0x65gmn6w6z8cxv8cy9a5frqvyr/splittab/v1")
 	testing.IssueCoins(pkgAddr, chain.Coins{{Denom: "ugnot", Amount: 1000000}})
 	id, host, alice, _ := setupTab(cur, t, 100)
 	banker_ := banker.NewBanker(banker.BankerTypeRealmSend, cur)

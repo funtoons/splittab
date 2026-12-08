@@ -12,8 +12,9 @@
 //
 //	// Host creates a tab of 100ugnot for Alice, Bob and themself, 7 day deadline.
 //	// The host is a participant too: share is 33ugnot each, host pays 34ugnot
-//	// (share + 1ugnot rounding remainder).
-//	splittab.CreateTab("Dinner at the Tavern", [host alice bob], 100, 7)
+//	// (share + 1ugnot rounding remainder). Participants are one
+//	// comma-separated string, because maketx call cannot pass slices.
+//	splittab.CreateTab("Dinner at the Tavern", "g1...host,g1...alice,g1...bob", 100, 7)
 //
 //	// Alice pays her 33ugnot share, Bob pays his 33ugnot, host pays 34ugnot.
 //	splittab.Pay(1) // -send 33ugnot
@@ -29,7 +30,9 @@ import (
 	"chain"
 	"chain/banker"
 	"chain/runtime/unsafe"
+	"errors"
 	"strconv"
+	"strings"
 	"time"
 
 	"gno.land/p/nt/avl/v0"
@@ -61,11 +64,15 @@ type Tab struct {
 
 // CreateTab creates a new tab. The caller becomes the host and must be
 // listed among the participants: everyone splitting the bill pays,
-// the host pays share + rounding remainder. Returns the new tab ID.
-func CreateTab(cur realm, title string, participants []address, total int64, deadlineDays int) int {
+// the host pays share + rounding remainder. Participants are passed as
+// one comma-separated string of bech32 addresses, because maketx call
+// cannot pass slice arguments. Returns the new tab ID.
+func CreateTab(cur realm, title string, participantsStr string, total int64, deadlineDays int) int {
 	caller := cur.Previous().Address()
 	require(title != "", "title required")
 	require(len(title) <= 120, "title too long")
+	participants, err := parseAddresses(participantsStr)
+	require(err == nil, "invalid participant address")
 	require(len(participants) >= 1, "at least one participant required")
 	require(len(participants) <= 20, "at most 20 participants")
 	require(total > 0, "total must be positive")
@@ -240,6 +247,19 @@ func containsAddress(list []address, who address) bool {
 		}
 	}
 	return false
+}
+
+// parseAddresses parses a comma-separated list of bech32 addresses.
+func parseAddresses(s string) ([]address, error) {
+	var ret []address
+	for _, str := range strings.Split(s, ",") {
+		addr := address(strings.TrimSpace(str))
+		if !addr.IsValid() {
+			return nil, errors.New("invalid address")
+		}
+		ret = append(ret, addr)
+	}
+	return ret, nil
 }
 
 func require(check bool, msg string) {
