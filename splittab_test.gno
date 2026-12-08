@@ -65,7 +65,7 @@ func TestCreateTab_Validation(cur realm, t *testing.T) {
 
 func TestPay_Claim_Full(cur realm, t *testing.T) {
 	defer resetTestState()
-	pkgAddr := chain.PackageAddress("gno.land/r/funtoons/splittab")
+	pkgAddr := chain.PackageAddress("gno.land/r/g10qs23k544wp0x65gmn6w6z8cxv8cy9a5frqvyr/splittab")
 	testing.IssueCoins(pkgAddr, chain.Coins{{Denom: "ugnot", Amount: 1000000}})
 	id, host, alice, bob := setupTab(cur, t, 100)
 	banker_ := banker.NewBanker(banker.BankerTypeRealmSend, cur)
@@ -142,7 +142,7 @@ func TestClaim_BeforeAllPaid_Aborts(cur realm, t *testing.T) {
 
 func TestCancel_Refunds(cur realm, t *testing.T) {
 	defer resetTestState()
-	pkgAddr := chain.PackageAddress("gno.land/r/funtoons/splittab")
+	pkgAddr := chain.PackageAddress("gno.land/r/g10qs23k544wp0x65gmn6w6z8cxv8cy9a5frqvyr/splittab")
 	testing.IssueCoins(pkgAddr, chain.Coins{{Denom: "ugnot", Amount: 1000000}})
 	id, host, alice, _ := setupTab(cur, t, 100)
 	banker_ := banker.NewBanker(banker.BankerTypeRealmSend, cur)
